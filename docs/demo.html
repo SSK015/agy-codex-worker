@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGY Codex Worker — Sanitized Interactive Demo</title>
+  <style>
+    :root {
+      --bar-bg: #f8fafc;
+      --bar-fg: #0f172a;
+      --bar-muted: #475569;
+      --bar-bd: #e2e8f0;
+      --btn-bg: #ffffff;
+      --btn-hover: #f1f5f9;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --frame-bg: #ffffff;
+    }
+    [data-host-theme="dark"] {
+      --bar-bg: #0f1117;
+      --bar-fg: #edf0f7;
+      --bar-muted: #9aa3b2;
+      --bar-bd: rgba(255, 255, 255, 0.1);
+      --btn-bg: #191c23;
+      --btn-hover: #252a35;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --frame-bg: #13151a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--frame-bg);
+      color: var(--bar-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+    }
+    .demo-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .demo-ribbon {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      background: var(--bar-bg);
+      border-bottom: 1px solid var(--bar-bd);
+      font-size: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    body.is-embed .demo-ribbon {
+      display: none;
+    }
+    .demo-left, .demo-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .demo-note {
+      color: var(--bar-muted);
+      font-size: 12px;
+    }
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--bar-bd);
+      background: var(--btn-bg);
+      color: var(--bar-fg);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .demo-btn:hover { background: var(--btn-hover); }
+    .demo-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: var(--frame-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="demo-ribbon">
+      <div class="demo-left">
+        <span class="demo-pill">SANDBOX DEMO</span>
+        <span class="demo-note">100% synthetic dataset · Runs the real MCP App UI in-browser with zero Codex / AGY connection</span>
+      </div>
+      <div class="demo-right">
+        <button id="btn-theme" class="demo-btn" type="button">Theme: Light</button>
+        <button id="btn-reset" class="demo-btn" type="button">Reset Demo</button>
+        <a class="demo-btn" href="https://github.com/SSK015/agy-codex-worker" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </div>
+    </header>
+    <iframe id="app-frame" class="demo-frame" title="Codex Tasks Demo" src="../server/ui/dashboard.html"></iframe>
+  </div>
+
+  <script>
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const embedMode = params.get('embed') === '1';
+    const initialView = params.get('view') === 'direct' ? 'direct' : 'desk';
+    let currentTheme = params.get('theme') === 'dark' ? 'dark' : 'light';
+
+    if (embedMode) document.body.classList.add('is-embed');
+
+    const THEME_VARS = {
+      light: {
+        '--color-background-primary': '#ffffff',
+        '--color-background-secondary': '#f7f8fa',
+        '--color-background-tertiary': '#eff1f5',
+        '--color-text-primary': '#181a20',
+        '--color-text-secondary': '#525866',
+        '--color-text-tertiary': '#848b99',
+        '--color-border-primary': 'rgba(15, 23, 42, 0.08)',
+        '--color-border-secondary': 'rgba(15, 23, 42, 0.14)',
+        '--color-text-info': '#2563eb',
+        '--color-background-info': 'rgba(37, 99, 235, 0.1)',
+        '--color-text-success': '#15803d',
+        '--color-background-success': 'rgba(22, 163, 74, 0.12)',
+        '--color-text-warning': '#b45309',
+        '--color-background-warning': 'rgba(217, 119, 6, 0.12)',
+        '--color-text-danger': '#dc2626',
+        '--color-background-danger': 'rgba(220, 38, 38, 0.12)',
+      },
+      dark: {
+        '--color-background-primary': '#13151a',
+        '--color-background-secondary': '#191c23',
+        '--color-background-tertiary': '#222630',
+        '--color-text-primary': '#edf0f7',
+        '--color-text-secondary': '#a0a8b8',
+        '--color-text-tertiary': '#71798b',
+        '--color-border-primary': 'rgba(255, 255, 255, 0.08)',
+        '--color-border-secondary': 'rgba(255, 255, 255, 0.15)',
+        '--color-text-info': '#60a5fa',
+        '--color-background-info': 'rgba(96, 165, 250, 0.16)',
+        '--color-text-success': '#4ade80',
+        '--color-background-success': 'rgba(74, 222, 128, 0.14)',
+        '--color-text-warning': '#fbbf24',
+        '--color-background-warning': 'rgba(251, 191, 36, 0.15)',
+        '--color-text-danger': '#f87171',
+        '--color-background-danger': 'rgba(248, 113, 113, 0.15)',
+      },
+    };
+
+    const frame = document.getElementById('app-frame');
+    const btnTheme = document.getElementById('btn-theme');
+    const btnReset = document.getElementById('btn-reset');
+
+    function syncHostChrome() {
+      document.documentElement.dataset.hostTheme = currentTheme;
+      btnTheme.textContent = `Theme: ${currentTheme === 'dark' ? 'Dark' : 'Light'}`;
+    }
+    syncHostChrome();
+
+    function createInitialState() {
+      const nowMs = Date.now();
+      const isoAgo = (mins) => new Date(nowMs - mins * 60_000).toISOString();
+      const secAgo = (mins) => Math.floor((nowMs - mins * 60_000) / 1000);
+
+      const projects = [
+        { projectId: 'proj-api', label: 'acme-api', path: 'workspace\\acme-api', isGitRepository: true },
+        { projectId: 'proj-web', label: 'acme-web', path: 'workspace\\acme-web', isGitRepository: true },
+        { projectId: 'proj-docs', label: 'acme-docs', path: 'workspace\\acme-docs', isGitRepository: true },
+      ];
+
+      const threads = [
+        {
+          id: 'demo-thread-api',
+          name: 'JWT Refresh & Rate-Limit Middleware',
+          status: { type: 'active' },
+          cwd: 'workspace\\acme-api',
+          projectId: 'proj-api',
+          isPinned: true,
+          isUnread: false,
+          updatedAt: secAgo(1),
+        },
+        {
+          id: 'demo-thread-web',
+          name: 'Checkout Flow & Dark Theme Polish',
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-web',
+          projectId: 'proj-web',
+          isPinned: false,
+          isUnread: true,
+          updatedAt: secAgo(4),
+        },
+        {
+          id: 'demo-thread-docs',
+          name: 'OpenAPI v3 Schema & SDK Examples',
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-docs',
+          projectId: 'proj-docs',
+          isPinned: false,
+          isUnread: false,
+          updatedAt: secAgo(26),
+        },
+        {
+          id: 'demo-thread-ci',
+          name: 'Upgrade CI Matrix to Node 22 LTS',
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-api',
+          projectId: 'proj-api',
+          isPinned: false,
+          isUnread: false,
+          updatedAt: secAgo(95),
+        },
+        {
+          id: 'demo-thread-cli',
+          name: 'CLI Telemetry Redaction Audit',
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-docs',
+          projectId: 'proj-docs',
+          isPinned: false,
+          isUnread: false,
+          updatedAt: secAgo(210),
+        },
+      ];
+
+      const watchlist = [
+        { slot: 1, ref: '#1', alias: 'api', threadId: 'demo-thread-api', title: threads[0].name, addedAt: isoAgo(80) },
+        { slot: 2, ref: '#2', alias: 'web', threadId: 'demo-thread-web', title: threads[1].name, addedAt: isoAgo(65) },
+        { slot: 3, ref: '#3', alias: 'docs', threadId: 'demo-thread-docs', title: threads[2].name, addedAt: isoAgo(45) },
+      ];
+
+      const deskSessions = {
+        'demo-thread-api': {
+          agyConversationId: 'demo-agy-api',
+          isWorking: false,
+          workingKind: null,
+          lastError: null,
+          awaitingCompletion: false,
+          unread: false,
+          unreadKind: null,
+          unreadAt: null,
+          currentStage: '补齐限流中间件压测与边界单测',
+          stageUpdatedAt: isoAgo(18),
+          rolloutSizeMB: 4.2,
+          messages: [
+            {
+              id: 'u-api-1',
+              role: 'user',
+              text: '现在跑得怎么样了？有没有卡住？',
+              createdAt: isoAgo(2),
+            },
+            {
+              id: 'g-api-1',
+              role: 'gemini',
+              text:
+                '**当前状态**：Codex 正在正常运行（未卡住），刚刚完成滑动窗口限流器的并发竞态修复，目前正在执行 `rate-limiter.test.mjs` 的 400 req/s 压测套件。\n\n' +
+                '- **已改动文件**：`src/middleware/rate-limiter.mjs`、`src/auth/jwt-refresh.mjs`、`test/rate-limiter.test.mjs`\n' +
+                '- **风险点**：暂无报错，预计 1 分钟内跑完；完成后我会自动为你总结完整结果。',
+              pendingDispatch: null,
+              durationSeconds: 1.9,
+              createdAt: isoAgo(2),
+            },
+          ],
+        },
+        'demo-thread-web': {
+          agyConversationId: 'demo-agy-web',
+          isWorking: false,
+          workingKind: null,
+          lastError: null,
+          awaitingCompletion: false,
+          unread: true,
+          unreadKind: 'auto_summary',
+          unreadAt: isoAgo(4),
+          currentStage: '修复深色模式对比度并完善结算页单测',
+          stageUpdatedAt: isoAgo(30),
+          rolloutSizeMB: 18.4,
+          messages: [
+            {
+              id: 'g-web-auto',
+              role: 'gemini',
+              autoSummary: true,
+              triggerReason: 'running_to_idle',
+              text:
+                '- **核心产出**：已修复深色主题下 `subtotal-bar` 与输入框对比度不足的问题（改动 `theme.css`、`CheckoutSummary.tsx`），**18/18** 项 Vitest 单测全部通过。\n' +
+                '- **待办提示**：优惠券过期态（`coupon-expired`）的 E2E 视觉基线快照尚未更新，建议顺手补齐并做一次生产构建验证。',
+              pendingDispatch: null,
+              durationSeconds: 2.6,
+              createdAt: isoAgo(4),
+            },
+            {
+              id: 'u-web-2',
+              role: 'user',
+              text: '把优惠券异常态的 E2E 快照顺手补了，顺便跑一遍全量 build 检查',
+              createdAt: isoAgo(1),
+            },
+            {
+              id: 'g-web-2',
+              role: 'gemini',
+              text:
+                '已结合本轮改动与本地 Git 状态整理好边界清晰的工程指令，你可以直接修改下方内容，确认后点击 **批准发给 Codex**：',
+              pendingDispatch: {
+                id: 'pd-demo-web-1',
+                summary: '补齐优惠券过期/无效状态 E2E 测试并执行生产构建回归验证',
+                prompt:
+                  '目标：在分支 feat/checkout-dark-mode 上补齐优惠券异常态 E2E 覆盖并确认生产构建通过。\n' +
+                  '改动边界：仅修改 tests/e2e/checkout-coupon.spec.ts 及对应快照，不改动已通过的业务逻辑。\n' +
+                  '验收标准：新增过期/无效码断言（覆盖 light/dark 主题），确保 test:e2e 与 npm run build 均 exit 0 通过。',
+                steer: false,
+                createNewThread: false,
+                newTitle: null,
+                status: 'pending',
+                sentAt: null,
+              },
+              durationSeconds: 2.1,
+              createdAt: isoAgo(1),
+            },
+          ],
+        },
+        'demo-thread-docs': {
+          agyConversationId: 'demo-agy-docs',
+          isWorking: false,
+          workingKind: null,
+          lastError: null,
+          awaitingCompletion: false,
+          unread: false,
+          unreadKind: null,
+          unreadAt: null,
+          currentStage: '生成 OpenAPI 文档并校验示例代码',
+          stageUpdatedAt: isoAgo(40),
+          rolloutSizeMB: 2.1,
+          messages: [
+            {
+              id: 'g-docs-1',
+              role: 'gemini',
+              autoSummary: true,
+              text:
+                '已完成 `openapi.yaml` v3.1 规范校验（0 errors）并同步更新了 TypeScript / Python SDK 调用示例，工作区当前干净可提交。',
+              pendingDispatch: null,
+              durationSeconds: 1.7,
+              createdAt: isoAgo(26),
+            },
+          ],
+        },
+      };
+
+      const details = {
+        'demo-thread-api': {
+          threadId: 'demo-thread-api',
+          name: threads[0].name,
+          status: { type: 'active' },
+          cwd: 'workspace\\acme-api',
+          snapshotSource: 'desktop-pipe',
+          turnCount: 2,
+          gitSnapshot: {
+            isGitRepo: true,
+            branch: 'feat/rate-limit-v2',
+            clean: false,
+            changedCount: 3,
+            changedFiles: [
+              ' M src/middleware/rate-limiter.mjs',
+              ' M src/auth/jwt-refresh.mjs',
+              '?? test/rate-limiter.test.mjs',
+            ],
+            diffStat:
+              ' src/auth/jwt-refresh.mjs        | 24 +++++++++++---\n' +
+              ' src/middleware/rate-limiter.mjs | 68 ++++++++++++++++++++++++++++++++------\n' +
+              ' 2 files changed, 77 insertions(+), 15 deletions(-)',
+          },
+          turns: [
+            {
+              id: 'turn-api-1',
+              status: 'completed',
+              userText: 'Implement token-bucket rate limiting per API key and ensure JWT refresh rotation handles concurrent retries safely.',
+              commentary: [
+                'Reviewed existing Express middleware chain and token store interface.',
+                'Added atomic refresh-token grace window (5s) and per-key sliding token bucket.',
+              ],
+              finalAnswer:
+                'Implemented `RateLimiter` middleware (`src/middleware/rate-limiter.mjs`) and concurrent-safe JWT refresh rotation with a 5s idempotency window (`24/24` tests passing).',
+              commandCount: 5,
+              fileChangeCount: 2,
+              toolActivities: [
+                { type: 'file', path: 'src/middleware/rate-limiter.mjs', status: 'completed' },
+                { type: 'file', path: 'src/auth/jwt-refresh.mjs', status: 'completed' },
+                { type: 'command', command: 'node --test test/auth.test.mjs', exitCode: 0, status: 'completed' },
+              ],
+            },
+            {
+              id: 'turn-api-2',
+              status: 'inProgress',
+              userText: 'Add a stress test simulating 400 req/s bursts and verify zero false-positive 401s during token refresh.',
+              commentary: [
+                'Created test/rate-limiter.test.mjs with deterministic mock clock and concurrent worker burst.',
+                'Running burst stress suite (400 req/s across 16 concurrent clients)...',
+              ],
+              finalAnswer: '',
+              commandCount: 2,
+              fileChangeCount: 1,
+              toolActivities: [
+                { type: 'file', path: 'test/rate-limiter.test.mjs', status: 'completed' },
+                { type: 'command', command: 'node --test test/rate-limiter.test.mjs', status: 'inProgress' },
+              ],
+            },
+          ],
+        },
+        'demo-thread-web': {
+          threadId: 'demo-thread-web',
+          name: threads[1].name,
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-web',
+          snapshotSource: 'desktop-pipe',
+          turnCount: 1,
+          gitSnapshot: {
+            isGitRepo: true,
+            branch: 'feat/checkout-dark-mode',
+            clean: false,
+            changedCount: 4,
+            changedFiles: [
+              ' M src/styles/theme.css',
+              ' M src/components/CheckoutSummary.tsx',
+              ' M tests/CheckoutSummary.test.tsx',
+              '?? tests/e2e/checkout-coupon.spec.ts',
+            ],
+            diffStat:
+              ' src/components/CheckoutSummary.tsx | 42 ++++++++++++++++------\n' +
+              ' src/styles/theme.css               | 31 ++++++++++++-----\n' +
+              ' tests/CheckoutSummary.test.tsx     | 58 ++++++++++++++++++++++++++++++\n' +
+              ' 3 files changed, 111 insertions(+), 20 deletions(-)',
+          },
+          turns: [
+            {
+              id: 'turn-web-1',
+              status: 'completed',
+              userText: 'Audit checkout page contrast in dark mode, fix sticky mobile subtotal overlap, and add Vitest regression tests.',
+              commentary: [
+                'Measured WCAG AA contrast on dark theme inputs and raised border/label luminance.',
+                'Fixed safe-area bottom inset on sticky subtotal bar and ran Vitest suite.',
+              ],
+              finalAnswer:
+                'Completed dark-mode polish and mobile layout fixes:\n\n' +
+                '- Raised muted label & input border contrast in `src/styles/theme.css` to meet WCAG AA (≥4.8:1)\n' +
+                '- Added dynamic bottom padding on `CheckoutSummary.tsx` so sticky totals never cover the CTA button\n' +
+                '- Added 6 new regression tests (`18/18` passing in `vitest run`)',
+              commandCount: 4,
+              fileChangeCount: 3,
+              toolActivities: [
+                { type: 'file', path: 'src/styles/theme.css', status: 'completed' },
+                { type: 'file', path: 'src/components/CheckoutSummary.tsx', status: 'completed' },
+                { type: 'command', command: 'npx vitest run tests/CheckoutSummary.test.tsx', exitCode: 0, status: 'completed' },
+              ],
+            },
+          ],
+        },
+        'demo-thread-docs': {
+          threadId: 'demo-thread-docs',
+          name: threads[2].name,
+          status: { type: 'idle' },
+          cwd: 'workspace\\acme-docs',
+          snapshotSource: 'desktop-pipe',
+          turnCount: 1,
+          gitSnapshot: {
+            isGitRepo: true,
+            branch: 'main',
+            clean: true,
+            changedCount: 0,
+            changedFiles: [],
+            diffStat: '',
+          },
+          turns: [
+            {
+              id: 'turn-docs-1',
+              status: 'completed',
+              userText: 'Validate openapi.yaml against OpenAPI 3.1 schema and refresh SDK quickstart snippets.',
+              commentary: ['Validated OpenAPI spec with zero schema errors.'],
+              finalAnswer: 'Updated `openapi.yaml` and verified both TypeScript and Python SDK examples.',
+              commandCount: 2,
+              fileChangeCount: 2,
+              toolActivities: [
+                { type: 'command', command: 'npx @redocly/cli lint openapi.yaml', exitCode: 0, status: 'completed' },
+              ],
+            },
+          ],
+        },
+      };
+
+      return {
+        nextSlot: 4,
+        autoSummarize: true,
+        projects,
+        threads,
+        watchlist,
+        deskSessions,
+        details,
+        attachments: new Map(),
+      };
+    }
+
+    let db = createInitialState();
+
+    function resolveRef(ref) {
+      const r = String(ref || '').trim();
+      const slotM = r.match(/^#?(\d+)$/);
+      if (slotM) {
+        const w = db.watchlist.find((x) => x.slot === Number(slotM[1]));
+        if (w) return w;
+      }
+      const lower = r.toLowerCase();
+      return (
+        db.watchlist.find((x) => x.threadId === r) ||
+        db.watchlist.find((x) => x.alias && x.alias.toLowerCase() === lower) ||
+        null
+      );
+    }
+
+    function ensureDesk(threadId) {
+      if (!db.deskSessions[threadId]) {
+        db.deskSessions[threadId] = {
+          agyConversationId: `demo-agy-${threadId}`,
+          isWorking: false,
+          workingKind: null,
+          lastError: null,
+          awaitingCompletion: false,
+          unread: false,
+          unreadKind: null,
+          unreadAt: null,
+          currentStage: null,
+          stageUpdatedAt: null,
+          rolloutSizeMB: 1.2,
+          messages: [],
+        };
+      }
+      return db.deskSessions[threadId];
+    }
+
+    function buildSnapshot({ threadId = null, includeDetail = true } = {}) {
+      const geminiDesk = db.watchlist.map((w) => {
+        const t = db.threads.find((x) => x.id === w.threadId);
+        const s = ensureDesk(w.threadId);
+        const gMsgs = s.messages.filter((m) => m.role === 'gemini');
+        const lastAuto = [...gMsgs].reverse().find((m) => m.autoSummary) || null;
+        return {
+          slot: w.slot,
+          ref: w.ref,
+          alias: w.alias,
+          threadId: w.threadId,
+          title: t?.name || w.title || w.threadId,
+          cwd: t?.cwd || null,
+          codexStatus: t?.status || { type: 'idle' },
+          updatedAt: t?.updatedAt || null,
+          geminiConversationId: s.agyConversationId,
+          directBackend: true,
+          isAwaitingSummary: Boolean(s.awaitingCompletion),
+          unread: Boolean(s.unread),
+          unreadKind: s.unreadKind,
+          unreadAt: s.unreadAt,
+          currentStage: s.currentStage,
+          stageUpdatedAt: s.stageUpdatedAt,
+          rolloutSizeMB: s.rolloutSizeMB,
+          gemini: {
+            backend: 'agy-cli',
+            agyConversationId: s.agyConversationId,
+            isWorking: Boolean(s.isWorking),
+            workingKind: s.workingKind,
+            lastError: s.lastError,
+            awaitingCompletion: Boolean(s.awaitingCompletion),
+            unread: Boolean(s.unread),
+            unreadKind: s.unreadKind,
+            unreadAt: s.unreadAt,
+            currentStage: s.currentStage,
+            stageUpdatedAt: s.stageUpdatedAt,
+            latestAutoSummaryAt: lastAuto?.createdAt || null,
+            messageCount: s.messages.length,
+            latestGeminiOutput: gMsgs.length ? gMsgs[gMsgs.length - 1].text : '',
+            latestUpdatedAt: s.messages.length ? s.messages[s.messages.length - 1].createdAt : null,
+            messages: s.messages,
+          },
+        };
+      });
+
+      const defaultSelected = initialView === 'direct' ? 'demo-thread-api' : 'demo-thread-web';
+      const targetId = threadId || defaultSelected;
+      return {
+        health: { ready: true, toolCount: 16, hasCoreTools: true, hasDesktopUiTools: true },
+        usage: {
+          planType: 'pro',
+          ordinaryUsageAllowed: true,
+          spendControlReached: false,
+          primaryWindow: { usedPercent: 26, remainingPercent: 74, windowHours: 5, hoursUntilReset: 3.2 },
+          secondaryWindow: { usedPercent: 18, remainingPercent: 82, windowHours: 168, hoursUntilReset: 96.5 },
+          credits: { hasCredits: false, unlimited: false, balance: null },
+          freeResetCreditsAvailable: 1,
+        },
+        projects: db.projects,
+        threads: db.threads,
+        watchlist: db.watchlist,
+        geminiDesk,
+        deskSettings: { autoSummarize: db.autoSummarize },
+        selectedThreadId: targetId,
+        selectedThread: includeDetail ? (db.details[targetId] || null) : null,
+      };
+    }
+
+    function simulateGeminiReply(entry, userText) {
+      const s = ensureDesk(entry.threadId);
+      const t = db.threads.find((x) => x.id === entry.threadId);
+      const isRunning = String(t?.status?.type || t?.status || '').toLowerCase() === 'active';
+      const isHandoff = /接力|交接|handoff|新线程/i.test(userText);
+      const isStatus = /汇报|进展|进度|状态|status|progress|只读/i.test(userText) && !/改|修|补|跑|测|加|写|实现|优化|fix|add|test|run/i.test(userText);
+
+      s.isWorking = true;
+      s.workingKind = 'user';
+      setTimeout(() => {
+        const nowIso = new Date().toISOString();
+        let replyText;
+        let pending = null;
+
+        if (isHandoff) {
+          replyText =
+            `已为 **${entry.ref} (${entry.alias || entry.title})** 整理好里程碑交接摘要（当前分支、已通过测试与剩余目标均已写入下方确认单），点击 **批准并开启新线程** 即可在原项目中无缝起新会话：`;
+          pending = {
+            id: `pd-demo-${Date.now()}`,
+            summary: `从 ${entry.ref} 接力开启干净的新 Codex 线程继续下一阶段`,
+            prompt:
+              `背景交接（来自 ${entry.ref}）：已完成前期主体实现与核心单测。\n` +
+              `下一阶段目标：保持现有接口兼容，补齐端到端验证并清理临时调试代码，最终输出完整 diff 与测试命令结果。`,
+            steer: false,
+            createNewThread: true,
+            newTitle: `${entry.alias || 'Task'} Phase 2 (Clean Handoff)`,
+            status: 'pending',
+            sentAt: null,
+          };
+        } else if (isStatus) {
+          replyText =
+            `（Demo 模拟只读汇报）**${entry.ref}** 当前状态为 **${isRunning ? 'Running' : 'Idle'}**，工作目录 \`${t?.cwd || 'workspace/demo'}\`。\n\n` +
+            `- 最近一轮改动已同步至独立 Git 快照，无未处理报错。\n` +
+            `- 如需下发新指令，直接输入你的想法即可，我会先帮你润色成待确认卡片。`;
+        } else {
+          replyText = `已将你的需求润色为边界清晰的工程 Prompt（Demo 模拟），确认无误后点击下方 **批准发给 Codex**：`;
+          pending = {
+            id: `pd-demo-${Date.now()}`,
+            summary: `执行指令：${userText.slice(0, 32)}`,
+            prompt:
+              `任务目标：${userText}\n` +
+              `工作范围：限定在当前仓库 ${t?.cwd || 'workspace/demo'} 内完成最小必要改动，不修改无关模块。\n` +
+              `验收要求：补齐/运行对应单元测试，并返回清晰的变更文件清单与测试通过摘要。`,
+            steer: isRunning,
+            createNewThread: false,
+            newTitle: null,
+            status: 'pending',
+            sentAt: null,
+          };
+        }
+
+        s.messages.push({
+          id: `g-${Date.now()}`,
+          role: 'gemini',
+          text: replyText,
+          pendingDispatch: pending,
+          durationSeconds: 1.4,
+          createdAt: nowIso,
+        });
+        s.isWorking = false;
+        s.workingKind = null;
+        s.unread = true;
+        s.unreadKind = 'reply';
+        s.unreadAt = nowIso;
+      }, 900);
+    }
+
+    function handleMockToolCall(name, args = {}) {
+      switch (name) {
+        case 'codex_app_snapshot':
+        case 'codex_open_dashboard':
+          return buildSnapshot(args);
+
+        case 'codex_inspect_task': {
+          const tid = resolveRef(args.threadId)?.threadId || args.threadId;
+          const existing = db.details[tid];
+          if (existing) return existing;
+          const t = db.threads.find((x) => x.id === tid);
+          return {
+            threadId: tid,
+            name: t?.name || tid,
+            status: t?.status || { type: 'idle' },
+            cwd: t?.cwd || 'workspace\\demo',
+            snapshotSource: 'desktop-pipe',
+            turnCount: 1,
+            gitSnapshot: { isGitRepo: true, branch: 'main', clean: true, changedCount: 0, changedFiles: [], diffStat: '' },
+            turns: [
+              {
+                id: `turn-${tid}-1`,
+                status: 'completed',
+                userText: `Inspect repository and complete "${t?.name || tid}".`,
+                commentary: ['Scanned target files and verified local test baseline.'],
+                finalAnswer: 'All checks passed cleanly in the synthetic demo workspace.',
+                commandCount: 2,
+                fileChangeCount: 1,
+                toolActivities: [{ type: 'command', command: 'npm test', exitCode: 0, status: 'completed' }],
+              },
+            ],
+          };
+        }
+
+        case 'codex_desk_send': {
+          const targets = args.all ? db.watchlist : [resolveRef(args.ref)].filter(Boolean);
+          const nowIso = new Date().toISOString();
+          for (const entry of targets) {
+            const s = ensureDesk(entry.threadId);
+            s.messages.push({
+              id: `u-${Date.now()}-${entry.slot}`,
+              role: 'user',
+              text: String(args.message || '').trim(),
+              attachments: (args.attachments || []).map((a, idx) => ({
+                id: `demo-img-${Date.now()}-${idx}`,
+                name: a.name || 'screenshot.png',
+                filePath: `plugin_data/attachments/demo-${idx}.png`,
+                thumbDataUrl: a.thumbDataUrl || a.dataUrl,
+              })),
+              createdAt: nowIso,
+            });
+            s.unread = false;
+            simulateGeminiReply(entry, String(args.message || '汇报进展'));
+          }
+          return { accepted: true, isWorking: true };
+        }
+
+        case 'codex_desk_dispatch': {
+          const entry = resolveRef(args.ref);
+          if (!entry) throw new Error(`Unknown ref: ${args.ref}`);
+          const s = ensureDesk(entry.threadId);
+          const msg = s.messages.find((m) => m.pendingDispatch?.id === args.pendingId);
+          if (args.action === 'cancel') {
+            if (msg?.pendingDispatch) msg.pendingDispatch.status = 'cancelled';
+            return { action: 'cancelled', threadId: entry.threadId };
+          }
+          if (args.createNewThread) {
+            const newId = `demo-thread-handoff-${Date.now().toString(36)}`;
+            const title = args.newTitle || `${entry.alias || 'Task'} Handoff`;
+            const oldT = db.threads.find((x) => x.id === entry.threadId);
+            db.threads.unshift({
+              id: newId,
+              name: title,
+              status: { type: 'active' },
+              cwd: oldT?.cwd || 'workspace\\acme-web',
+              projectId: oldT?.projectId || 'proj-web',
+              isPinned: false,
+              isUnread: false,
+              updatedAt: Math.floor(Date.now() / 1000),
+            });
+            const slot = db.nextSlot++;
+            const newRef = `#${slot}`;
+            db.watchlist.push({ slot, ref: newRef, alias: null, threadId: newId, title, addedAt: new Date().toISOString() });
+            const ns = ensureDesk(newId);
+            ns.currentStage = s.currentStage || title.slice(0, 20);
+            ns.messages.push({
+              id: `g-seed-${Date.now()}`,
+              role: 'gemini',
+              text: `已从 **${entry.ref} ${entry.alias || ''}** 接力开启全新 Codex 线程「${title}」（Demo 模拟）。`,
+              pendingDispatch: null,
+              createdAt: new Date().toISOString(),
+            });
+            if (msg?.pendingDispatch) {
+              msg.pendingDispatch.status = 'sent';
+              msg.pendingDispatch.newThreadId = newId;
+              msg.pendingDispatch.newWatchRef = newRef;
+            }
+            if (args.unwatchOld) {
+              db.watchlist = db.watchlist.filter((w) => w.threadId !== entry.threadId);
+            }
+            return { action: 'created_thread', threadId: entry.threadId, newThreadId: newId, newWatchRef: newRef, created: { project: { label: 'acme-web' } } };
+          }
+
+          if (msg?.pendingDispatch) {
+            msg.pendingDispatch.status = 'sent';
+            msg.pendingDispatch.prompt = args.prompt || msg.pendingDispatch.prompt;
+          }
+          s.unread = false;
+          s.awaitingCompletion = true;
+          const t = db.threads.find((x) => x.id === entry.threadId);
+          if (t) t.status = { type: 'active' };
+          setTimeout(() => {
+            if (t) t.status = { type: 'idle' };
+            s.awaitingCompletion = false;
+            if (db.autoSummarize) {
+              const doneIso = new Date().toISOString();
+              s.messages.push({
+                id: `g-auto-${Date.now()}`,
+                role: 'gemini',
+                autoSummary: true,
+                text:
+                  '#### 1. 核心结果 / 关键产出\n' +
+                  '- Codex 已在 Demo 沙盒中完成刚才批准的指令，所有 E2E 用例与生产构建均通过（exit 0）。\n\n' +
+                  '#### 2. 建议下一步\n' +
+                  '- 可切换到 **Codex Direct** 查看完整 Git Diff，或在真实环境中点击 **Diff** 在 Codex Desktop 中审阅。',
+                pendingDispatch: null,
+                durationSeconds: 1.6,
+                createdAt: doneIso,
+              });
+              s.unread = true;
+              s.unreadKind = 'auto_summary';
+              s.unreadAt = doneIso;
+            }
+          }, 2200);
+          return { action: 'sent', threadId: entry.threadId };
+        }
+
+        case 'codex_desk_seen': {
+          const entry = resolveRef(args.ref);
+          if (entry) {
+            const s = ensureDesk(entry.threadId);
+            s.unread = false;
+            s.unreadKind = null;
+            s.unreadAt = null;
+          }
+          return { unread: false };
+        }
+
+        case 'codex_desk_stage': {
+          const entry = resolveRef(args.ref);
+          if (!entry) throw new Error('Not found');
+          const s = ensureDesk(entry.threadId);
+          const clean = Array.from(String(args.stage || '').trim()).slice(0, 20).join('') || null;
+          s.currentStage = clean;
+          s.stageUpdatedAt = clean ? new Date().toISOString() : null;
+          return { threadId: entry.threadId, currentStage: s.currentStage, stageUpdatedAt: s.stageUpdatedAt };
+        }
+
+        case 'codex_desk_settings':
+          if (typeof args.autoSummarize === 'boolean') db.autoSummarize = args.autoSummarize;
+          return { autoSummarize: db.autoSummarize };
+
+        case 'codex_desk_reset': {
+          const entry = resolveRef(args.ref);
+          if (entry) delete db.deskSessions[entry.threadId];
+          return { reset: true };
+        }
+
+        case 'codex_desk_upload': {
+          const saved = (args.attachments || []).map((a, idx) => {
+            const id = `demo-img-${Date.now()}-${idx}.png`;
+            db.attachments.set(id, a.dataUrl);
+            return { id, name: a.name || id, filePath: `plugin_data/attachments/${id}` };
+          });
+          return { attachments: saved };
+        }
+
+        case 'codex_desk_image':
+          return { id: args.id, dataUrl: db.attachments.get(args.id) || '' };
+
+        case 'codex_watchlist': {
+          if (args.action === 'add') {
+            const existing = db.watchlist.find((w) => w.threadId === args.threadId);
+            if (existing) return { entry: existing, sessions: db.watchlist };
+            const slot = db.nextSlot++;
+            const entry = { slot, ref: `#${slot}`, alias: args.alias || null, threadId: args.threadId, title: args.title || args.threadId };
+            db.watchlist.push(entry);
+            return { entry, sessions: db.watchlist };
+          }
+          if (args.action === 'remove') {
+            const hit = resolveRef(args.ref || args.threadId);
+            if (hit) db.watchlist = db.watchlist.filter((w) => w.threadId !== hit.threadId);
+            return { removed: Boolean(hit), sessions: db.watchlist };
+          }
+          if (args.action === 'rename') {
+            const hit = resolveRef(args.ref || args.threadId);
+            if (hit) hit.alias = String(args.alias || '').trim() || null;
+            return { entry: hit, sessions: db.watchlist };
+          }
+          return { sessions: db.watchlist };
+        }
+
+        case 'codex_delegate_task': {
+          const newId = `demo-thread-${Date.now().toString(36)}`;
+          const proj = db.projects.find((p) => p.projectId === args.projectId);
+          const title = args.title || String(args.prompt || 'New Task').slice(0, 32);
+          db.threads.unshift({
+            id: newId,
+            name: title,
+            status: { type: 'active' },
+            cwd: proj?.path || null,
+            projectId: proj?.projectId || null,
+            isPinned: false,
+            isUnread: false,
+            updatedAt: Math.floor(Date.now() / 1000),
+          });
+          const slot = db.nextSlot++;
+          db.watchlist.push({ slot, ref: `#${slot}`, alias: null, threadId: newId, title });
+          return { threadId: newId, watchRef: `#${slot}`, watchSlot: slot };
+        }
+
+        case 'codex_continue_task': {
+          const tid = resolveRef(args.threadId)?.threadId || args.threadId;
+          const d = db.details[tid];
+          if (d) {
+            d.turns.push({
+              id: `turn-demo-${Date.now()}`,
+              status: 'completed',
+              userText: String(args.prompt || ''),
+              commentary: ['Applied follow-up instruction in synthetic demo workspace.'],
+              finalAnswer: 'Done (synthetic demo response).',
+              commandCount: 1,
+              fileChangeCount: 1,
+              toolActivities: [],
+            });
+            d.turnCount = d.turns.length;
+          }
+          return { threadId: tid, steered: Boolean(args.steer) };
+        }
+
+        case 'codex_soft_stop': {
+          const tid = resolveRef(args.threadId)?.threadId || args.threadId;
+          const t = db.threads.find((x) => x.id === tid);
+          if (t) t.status = { type: 'idle' };
+          return { soft: true };
+        }
+
+        case 'codex_open_in_desktop':
+          return { navigated: true, threadId: args.threadId };
+
+        case 'codex_manage_thread': {
+          const tid = resolveRef(args.threadId)?.threadId || args.threadId;
+          db.threads = db.threads.filter((x) => x.id !== tid);
+          db.watchlist = db.watchlist.filter((x) => x.threadId !== tid);
+          return { ok: true };
+        }
+
+        default:
+          return { ok: true };
+      }
+    }
+
+    function sendToFrame(msg) {
+      frame.contentWindow?.postMessage(msg, '*');
+    }
+
+    function pushThemeToFrame() {
+      sendToFrame({
+        jsonrpc: '2.0',
+        method: 'ui/notifications/host-context-changed',
+        params: {
+          theme: currentTheme,
+          styles: { variables: THEME_VARS[currentTheme] },
+        },
+      });
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== frame.contentWindow) return;
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+      const { id, method, params: p } = msg;
+
+      if (method === 'ui/initialize') {
+        sendToFrame({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            protocolVersion: p?.protocolVersion || '2026-01-26',
+            hostInfo: { name: 'Antigravity Demo Host', version: '0.15.0' },
+            hostCapabilities: {
+              serverTools: {},
+              openLinks: {},
+              message: { text: {} },
+            },
+            hostContext: {
+              theme: currentTheme,
+              styles: { variables: THEME_VARS[currentTheme] },
+              platform: 'web',
+              displayMode: 'inline',
+              locale: 'zh-CN',
+            },
+          },
+        });
+        return;
+      }
+
+      if (method === 'ui/notifications/initialized') {
+        const snapshot = buildSnapshot({ includeDetail: initialView === 'direct' });
+        sendToFrame({
+          jsonrpc: '2.0',
+          method: 'ui/notifications/tool-result',
+          params: {
+            content: [{ type: 'text', text: JSON.stringify(snapshot) }],
+            structuredContent: snapshot,
+          },
+        });
+        if (initialView === 'direct') {
+          setTimeout(() => {
+            try {
+              frame.contentDocument?.getElementById('btn-view-direct')?.click();
+            } catch {}
+          }, 120);
+        }
+        return;
+      }
+
+      if (method === 'tools/call') {
+        try {
+          const data = handleMockToolCall(p?.name, p?.arguments || {});
+          sendToFrame({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              content: [{ type: 'text', text: JSON.stringify(data) }],
+              structuredContent: data,
+            },
+          });
+        } catch (err) {
+          sendToFrame({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              isError: true,
+              content: [{ type: 'text', text: err?.message || String(err) }],
+            },
+          });
+        }
+        return;
+      }
+
+      if (method === 'ui/message') {
+        sendToFrame({ jsonrpc: '2.0', id, result: {} });
+        return;
+      }
+
+      if (method === 'ui/open-link') {
+        if (p?.url && /^https?:\/\//i.test(p.url)) window.open(p.url, '_blank', 'noopener,noreferrer');
+        sendToFrame({ jsonrpc: '2.0', id, result: {} });
+        return;
+      }
+
+      if (method === 'ping' && id != null) {
+        sendToFrame({ jsonrpc: '2.0', id, result: {} });
+        return;
+      }
+
+      if (id != null) {
+        sendToFrame({ jsonrpc: '2.0', id, result: {} });
+      }
+    });
+
+    btnTheme.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      syncHostChrome();
+      pushThemeToFrame();
+    });
+
+    btnReset.addEventListener('click', () => {
+      db = createInitialState();
+      frame.src = `../server/ui/dashboard.html?t=${Date.now()}`;
+    });
+  })();
+  </script>
+</body>
+</html>

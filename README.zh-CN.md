@@ -20,6 +20,32 @@
 
 ---
 
+## 脱敏交互式 Demo 与界面预览
+
+**[▶ 在线体验脱敏交互 Demo](https://ssk015.github.io/agy-codex-worker/docs/demo.html)** *（100% 浏览器端合成数据沙盒——无需安装，即可直接体验 `/N` 快捷路由、编辑并点击「批准发给 Codex」、模拟自动总结、亮/暗主题切换与 Codex Direct 视图）*
+
+以下两张预览图由**真实 MCP App 前端**（`server/ui/dashboard.html`）加载完全合成的脱敏数据（`docs/demo.html`）渲染而成，不包含任何真实会话记录、本机用户路径、账号或凭据：
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/demo-gemini-desk.png" alt="脱敏版 Gemini Desk（亮色主题）：展示运行中/待查看/空闲队列、置顶阶段目标、任务完成自动总结卡片、行内待发确认单与底部 /别名 快捷路由栏"></td>
+    <td width="50%"><img src="assets/demo-codex-direct.png" alt="脱敏版 Codex Direct（暗色主题）：展示独立 Git Diff 改动条、折叠执行过程、运行中实时进度条与双模式输入框"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Gemini Desk（亮色主题）</strong>—— 1:1 幕僚长、自动总结与行内「批准发给 Codex」确认单</td>
+    <td align="center"><strong>Codex Direct（暗色主题）</strong>—— 独立 Git Diff、原始轮次与实时运行状态</td>
+  </tr>
+</table>
+
+也可以在本地一键启动这套脱敏 Demo（仅绑定 `127.0.0.1`，绝不连接真实 Codex Desktop 或 `agy` CLI）：
+
+```powershell
+npm run demo
+# 浏览器打开 http://127.0.0.1:4795/docs/demo.html
+```
+
+---
+
 ## 系统架构
 
 ![AGY Codex Worker 架构图](assets/architecture.svg)

@@ -20,6 +20,32 @@ Running 3–8 parallel coding or research tasks in **Codex Desktop** quickly cre
 
 ---
 
+## Interactive Sanitized Demo & Preview
+
+**[▶ Open Live Interactive Demo](https://ssk015.github.io/agy-codex-worker/docs/demo.html)** *(100% synthetic in-browser sandbox — try `/N` routing, Approve & Send cards, auto-summaries, Light/Dark themes, and Codex Direct without installing anything)*
+
+The screenshots below are rendered from the **real MCP App UI** (`server/ui/dashboard.html`) using a completely synthetic dataset (`docs/demo.html`). They contain no real Codex transcripts, local user paths, accounts, or credentials.
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/demo-gemini-desk.png" alt="Sanitized Gemini Desk view (Light theme) showing Running/Unread/Idle queues, pinned Stage Goal, auto-summary card, inline Approve & Send prompt card, and /alias prompt bar"></td>
+    <td width="50%"><img src="assets/demo-codex-direct.png" alt="Sanitized Codex Direct view (Dark theme) showing expanded read-only Git diff strip, collapsed Process/tool counts, live running turn banner, and Gemini/Direct composer"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Gemini Desk (Light)</strong> — 1:1 Chief-of-Staff, auto-summary &amp; Approve &amp; Send card</td>
+    <td align="center"><strong>Codex Direct (Dark)</strong> — independent Git diff strip, raw turns &amp; live status</td>
+  </tr>
+</table>
+
+Contributors can also run the sanitized interactive demo locally (never connects to Codex Desktop or `agy` CLI):
+
+```powershell
+npm run demo
+# Open http://127.0.0.1:4795/docs/demo.html
+```
+
+---
+
 ## Architecture
 
 ![AGY Codex Worker Architecture](assets/architecture.svg)

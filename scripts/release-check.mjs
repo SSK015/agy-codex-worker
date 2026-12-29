@@ -127,8 +127,10 @@ for (const relative of files) {
     continue;
   }
 
-  // Skip scanning the audit script itself for pattern literals
-  if (relative === 'scripts/release-check.mjs') continue;
+  // Skip scanning binary image assets and the audit script itself for text patterns
+  if (relative === 'scripts/release-check.mjs' || ext === '.png' || ext === '.jpg' || ext === '.jpeg' || ext === '.webp') {
+    continue;
+  }
 
   const text = fs.readFileSync(fullPath, 'utf8');
 
