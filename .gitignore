@@ -1,0 +1,14 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.env
+.env.*
+dist/
+coverage/
+plugin_data/
+watchlist.json
+desk-sessions/
+attachments/
+desk-settings.json

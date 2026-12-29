@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "bridge": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/mcp-server.mjs"
+      ],
+      "env": {
+        "CODEX_DESK_DATA_DIR": "${PLUGIN_DATA}"
+      }
+    }
+  }
+}

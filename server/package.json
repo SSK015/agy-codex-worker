@@ -1,0 +1,16 @@
+{
+  "name": "codex-desktop-worker-server",
+  "version": "0.15.0",
+  "description": "Zero-dependency Node.js 22+ MCP server, MCP App dashboard host, and CLI bridge for orchestrating live local Codex Desktop sessions from Antigravity.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "mcp": "node mcp-server.mjs",
+    "cli": "node cli.mjs",
+    "check": "node --check lib/control-thread.mjs && node --check lib/git-summary.mjs && node --check lib/gemini-reader.mjs && node --check lib/rollout-fallback.mjs && node --check lib/agy-desk.mjs && node --check lib/watchlist.mjs && node --check lib/bridge.mjs && node --check mcp-server.mjs && node --check cli.mjs"
+  }
+}

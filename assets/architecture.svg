@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="AGY Codex Worker Architecture">
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 14; }
+      .panel-blue { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; rx: 12; }
+      .panel-amber { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1.5; rx: 12; }
+      .panel-emerald { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.5; rx: 12; }
+      .panel-slate { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1.2; rx: 10; }
+      .title { font: 700 20px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; fill: #0f172a; }
+      .subtitle { font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; fill: #475569; }
+      .sec-title { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; fill: #0f172a; }
+      .card-title { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; fill: #1e293b; }
+      .body { font: 400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; fill: #334155; }
+      .mono { font: 600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1d4ed8; }
+      .pill-blue { fill: #dbeafe; rx: 6; }
+      .pill-green { fill: #d1fae5; rx: 6; }
+      .pill-amber { fill: #fef3c7; rx: 6; }
+      .pill-text-blue { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1d4ed8; }
+      .pill-text-green { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #047857; }
+      .pill-text-amber { font: 700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #b45309; }
+      .arrow { stroke: #3b82f6; stroke-width: 2; fill: none; marker-end: url(#arrowBlue); }
+      .arrow-green { stroke: #10b981; stroke-width: 2; fill: none; marker-end: url(#arrowGreen); }
+      .arrow-slate { stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; marker-end: url(#arrowSlate); }
+      .edge-label { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #334155; }
+    </style>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+    </marker>
+    <marker id="arrowSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="560" rx="16" class="bg"/>
+
+  <!-- Header -->
+  <text x="32" y="42" class="title">AGY Codex Worker — Dual-Plane Zero-Relay Architecture</text>
+  <text x="32" y="64" class="subtitle">Antigravity (Gemini Chiefs-of-Staff) plans, summarizes &amp; reviews · Codex Desktop (Windows) remains the sole code writer</text>
+
+  <!-- Column 1: Antigravity Host -->
+  <rect x="28" y="88" width="320" height="444" class="panel"/>
+  <text x="46" y="116" class="sec-title">1. Antigravity (AGY) Workspace</text>
+  <rect x="242" y="99" width="90" height="22" class="pill-blue"/>
+  <text x="253" y="114" class="pill-text-blue">Architect / UI</text>
+
+  <!-- MCP App Box -->
+  <rect x="44" y="132" width="288" height="218" class="panel-blue"/>
+  <text x="58" y="154" class="card-title">Codex Tasks MCP App (ui://)</text>
+  <text x="58" y="172" class="body">Side pane &amp; full-page sidebar · Zero-CDN bundle</text>
+
+  <rect x="56" y="184" width="264" height="84" class="panel"/>
+  <text x="68" y="203" class="card-title">Gemini Desk (1:1 Chief-of-Staff)</text>
+  <text x="68" y="220" class="body">• #1 / #2 / /alias routing · Parallel turns</text>
+  <text x="68" y="236" class="body">• Inline Approve &amp; Send / New Thread cards</text>
+  <text x="68" y="252" class="body">• Stage Goal pin · Auto-summary · Ctrl+V images</text>
+
+  <rect x="56" y="276" width="264" height="62" class="panel"/>
+  <text x="68" y="295" class="card-title">Codex Direct (Raw Inspector)</text>
+  <text x="68" y="312" class="body">• Raw turns, collapsed tools &amp; Git diff strip</text>
+  <text x="68" y="328" class="body">• Watchlist star · Direct Steer · Open in Codex</text>
+
+  <!-- Chat Router Box -->
+  <rect x="44" y="366" width="288" height="148" class="panel-slate"/>
+  <text x="58" y="388" class="card-title">Single-Window Chat Router</text>
+  <text x="58" y="406" class="mono">rules/AGENTS.md + skills/SKILL.md</text>
+  <text x="58" y="426" class="body">• Routes /N, /alias, /all in one main chat</text>
+  <text x="58" y="443" class="body">• Spawns 1:1 codex-session-chief subagents</text>
+  <text x="58" y="460" class="body">• EnableWriteTools: false (read-only advisor)</text>
+  <text x="58" y="477" class="body">• Draft &amp; polish first; dispatch only on approval</text>
+  <text x="58" y="494" class="body">• Preserves ~/.codex/config.toml model &amp; effort</text>
+
+  <!-- Column 2: Node.js MCP Server -->
+  <rect x="404" y="88" width="336" height="444" class="panel"/>
+  <text x="422" y="116" class="sec-title">2. Plugin MCP Server (Node.js 22+)</text>
+  <rect x="646" y="99" width="78" height="22" class="pill-green"/>
+  <text x="655" y="114" class="pill-text-green">0 Runtime Deps</text>
+
+  <rect x="420" y="132" width="304" height="72" class="panel-slate"/>
+  <text x="434" y="153" class="card-title">stdio JSON-RPC Server &amp; CLI</text>
+  <text x="434" y="170" class="mono">server/mcp-server.mjs · server/cli.mjs</text>
+  <text x="434" y="188" class="body">13 model tools + 9 app-only tools + ui:// resource</text>
+
+  <rect x="420" y="216" width="304" height="106" class="panel-blue"/>
+  <text x="434" y="237" class="card-title">Direct Parallel Gemini Desk Engine</text>
+  <text x="434" y="254" class="mono">server/lib/agy-desk.mjs</text>
+  <text x="434" y="272" class="body">• Spawns 1:1 agy CLI (--conversation --json-schema)</text>
+  <text x="434" y="289" class="body">• Zero main-chat relay · Full multi-session parallelism</text>
+  <text x="434" y="306" class="body">• Background watcher auto-summarizes finished turns</text>
+
+  <rect x="420" y="334" width="304" height="92" class="panel-amber"/>
+  <text x="434" y="355" class="card-title">Bridge Core &amp; Guardrails</text>
+  <text x="434" y="372" class="mono">bridge.mjs · rollout-fallback.mjs · git-summary.mjs</text>
+  <text x="434" y="390" class="body">• Local rollout tail fallback (&gt;1 MiB mega-threads)</text>
+  <text x="434" y="407" class="body">• Post-create permission &amp; effort check + Git diff</text>
+
+  <rect x="420" y="438" width="304" height="76" class="panel-slate"/>
+  <text x="434" y="459" class="card-title">Local Plugin State (${PLUGIN_DATA})</text>
+  <text x="434" y="476" class="body">watchlist.json · desk-sessions/*.json</text>
+  <text x="434" y="493" class="body">attachments/ · desk-settings.json (local only)</text>
+
+  <!-- Column 3: Codex Desktop & Local Machine -->
+  <rect x="796" y="88" width="296" height="444" class="panel"/>
+  <text x="814" y="116" class="sec-title">3. Local Execution Plane</text>
+  <rect x="984" y="99" width="92" height="22" class="pill-amber"/>
+  <text x="995" y="114" class="pill-text-amber">Sole Writer</text>
+
+  <rect x="812" y="132" width="264" height="174" class="panel-emerald"/>
+  <text x="826" y="154" class="card-title">Live Codex Desktop GUI (Windows)</text>
+  <text x="826" y="172" class="mono">\\.\pipe\codex-app-tools-*</text>
+  <text x="826" y="192" class="body">• Verified process-owner Named Pipe</text>
+  <text x="826" y="209" class="body">• Runs all edits, commands &amp; worktrees</text>
+  <text x="826" y="226" class="body">• All delegated work appears live in GUI</text>
+  <text x="826" y="243" class="body">• Native Diff Review &amp; file navigation</text>
+  <text x="826" y="260" class="body">• Plan quota &amp; project registry API</text>
+  <text x="826" y="286" class="mono">vendor/codex-bridge (Apache-2.0)</text>
+
+  <rect x="812" y="324" width="264" height="88" class="panel-slate"/>
+  <text x="826" y="346" class="card-title">Local Codex Storage (Read-Only)</text>
+  <text x="826" y="364" class="mono">~/.codex/config.toml</text>
+  <text x="826" y="381" class="mono">~/.codex/session_index.jsonl</text>
+  <text x="826" y="398" class="mono">~/.codex/sessions/**/*.jsonl</text>
+
+  <rect x="812" y="428" width="264" height="86" class="panel-slate"/>
+  <text x="826" y="450" class="card-title">Local Git Repos &amp; agy CLI</text>
+  <text x="826" y="468" class="body">• Independent read-only git status/diff</text>
+  <text x="826" y="485" class="body">• Local signed-in agy.exe processes</text>
+  <text x="826" y="502" class="body">• Zero external relay or open TCP ports</text>
+
+  <!-- Connecting Arrows -->
+  <!-- AGY <-> MCP Server -->
+  <path d="M 348 182 L 404 182" class="arrow"/>
+  <path d="M 404 202 L 348 202" class="arrow"/>
+  <text x="355" y="173" class="edge-label">MCP stdio</text>
+
+  <!-- Chat Router -> MCP Server -->
+  <path d="M 348 430 L 404 430" class="arrow"/>
+  <text x="356" y="422" class="edge-label">tools/call</text>
+
+  <!-- MCP Server <-> Codex Desktop Pipe -->
+  <path d="M 740 198 L 796 198" class="arrow-green"/>
+  <path d="M 796 220 L 740 220" class="arrow-green"/>
+  <text x="744" y="189" class="edge-label">Named Pipe</text>
+
+  <!-- MCP Server -> Local Codex Storage (read-only) -->
+  <path d="M 740 368 L 796 368" class="arrow-slate"/>
+  <text x="744" y="360" class="edge-label">Read-only</text>
+
+  <!-- MCP Server -> Local Git & agy CLI -->
+  <path d="M 740 470 L 796 470" class="arrow-slate"/>
+  <text x="745" y="462" class="edge-label">Local spawn</text>
+</svg>

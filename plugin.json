@@ -1,0 +1,21 @@
+{
+  "name": "codex-desktop-worker",
+  "displayName": "Codex Desktop Worker",
+  "version": "0.15.0",
+  "description": "Direct zero-relay Gemini Desk & Codex Desktop orchestrator: 1:1 dedicated agy CLI Gemini Chief-of-Staff per watched Codex thread, /N & /alias prompt-bar routing, inline Approve & Send cards, automatic completion summaries, and Codex Direct view.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "SSK015",
+    "url": "https://github.com/SSK015"
+  },
+  "homepage": "https://github.com/SSK015/agy-codex-worker",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SSK015/agy-codex-worker"
+  },
+  "suggestedPrompts": [
+    "汇报一下目前所有 Codex 会话的进展和剩余额度",
+    "把我的想法润色成 prompt，确认后发给指定 Codex 会话",
+    "查看并管理我的 Codex 关注会话列表（#1/#2/#3）"
+  ]
+}

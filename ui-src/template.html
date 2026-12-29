@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex Tasks</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div id="root" class="shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-toggle-sidebar" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2.5" width="12" height="11" rx="2"/>
+            <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+          </svg>
+        </button>
+        <div class="brand">
+          <span id="health-dot" class="dot dot-muted" title="Connection status"></span>
+          <span class="brand-title">Codex Tasks</span>
+          <span id="plan-badge" class="badge badge-plan hidden"></span>
+        </div>
+        <div id="quota-wrap" class="quota-pill hidden" title="Codex plan quota">
+          <div class="quota-track"><div id="quota-fill" class="quota-fill"></div></div>
+          <span id="quota-text" class="quota-text"></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="view-switch" role="tablist" aria-label="View mode">
+          <button id="btn-view-desk" class="view-btn is-active" type="button" title="1:1 Gemini Desk: Codex title + dedicated Gemini output only">Gemini Desk</button>
+          <button id="btn-view-direct" class="view-btn" type="button" title="Raw Codex sessions with Direct send & Watchlist controls">Codex Direct</button>
+        </div>
+        <button id="btn-auto" class="live-toggle is-on" type="button" title="Toggle 4s live refresh">
+          <span class="live-dot"></span>
+          <span>Live</span>
+        </button>
+        <button id="btn-new-task" class="btn btn-primary btn-sm" type="button">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/>
+          </svg>
+          <span>New</span>
+        </button>
+        <button id="btn-refresh" class="icon-btn" type="button" title="Refresh now" aria-label="Refresh">
+          <svg id="refresh-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.3-3.55"/>
+            <polyline points="13.5 2.5 13.5 5.5 10.5 5.5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <section id="new-task-drawer" class="drawer hidden">
+      <div class="drawer-header">
+        <span class="drawer-title">New Codex Task</span>
+        <button id="btn-close-drawer" class="icon-btn" type="button" aria-label="Close">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-grid">
+        <label class="field">
+          <span>Project</span>
+          <select id="new-project"></select>
+        </label>
+        <label class="field">
+          <span>Model (optional)</span>
+          <input id="new-model" type="text" placeholder="Default (Codex setting)" />
+        </label>
+        <label class="field">
+          <span>Effort</span>
+          <select id="new-thinking">
+            <option value="">Default</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+            <option value="xhigh">xhigh</option>
+            <option value="ultra">ultra</option>
+            <option value="persistent">persistent</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Title / Alias</span>
+          <input id="new-title" type="text" placeholder="Optional title" />
+        </label>
+      </div>
+      <label class="field">
+        <span>Prompt</span>
+        <textarea id="new-prompt" rows="3" placeholder="Describe the goal, file boundaries, and verification command..."></textarea>
+      </label>
+      <div class="drawer-footer">
+        <div class="drawer-checks">
+          <label class="toggle-chip"><input id="new-worktree" type="checkbox" /> <span>Git worktree</span></label>
+          <label class="toggle-chip"><input id="new-navigate" type="checkbox" /> <span>Focus Codex GUI</span></label>
+        </div>
+        <div class="drawer-submit">
+          <span id="new-task-status" class="muted-text"></span>
+          <button id="btn-submit-task" class="btn btn-primary btn-sm" type="button">Dispatch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 1: Gemini Desk (1:1 dedicated Gemini session per Watched Codex session; zero raw Codex output) -->
+    <main id="desk-workspace" class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-controls">
+          <div class="desk-sidebar-head">
+            <span class="desk-sidebar-title">Watched Sessions</span>
+            <button id="btn-add-watched" class="btn btn-ghost btn-xs" type="button" title="Browse all Codex sessions to watch">+ Watch</button>
+          </div>
+        </div>
+        <div id="desk-list" class="thread-list">
+          <div class="empty-state">Loading watched sessions…</div>
+        </div>
+      </aside>
+      <section class="detail" id="desk-detail">
+        <div class="empty-state">Select a watched Codex session to view its dedicated Gemini Chief-of-Staff.</div>
+      </section>
+    </main>
+
+    <!-- View 2: Codex Direct (Raw Codex logs, Watchlist management & Direct Send/Steer) -->
+    <main id="direct-workspace" class="workspace hidden">
+      <aside class="sidebar">
+        <div class="sidebar-controls">
+          <div class="search-box">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.5"/><line x1="10.4" y1="10.4" x2="13.5" y2="13.5"/>
+            </svg>
+            <input id="search-input" class="search-input" type="search" placeholder="Filter Codex tasks..." />
+          </div>
+          <div class="segmented" role="tablist">
+            <button class="seg-btn is-active" data-filter="all" type="button">All</button>
+            <button class="seg-btn" data-filter="watched" type="button">Watched</button>
+            <button class="seg-btn" data-filter="active" type="button">Active</button>
+          </div>
+        </div>
+        <div id="thread-list" class="thread-list">
+          <div class="empty-state">Connecting to Codex Desktop…</div>
+        </div>
+      </aside>
+
+      <section class="detail" id="detail-pane">
+        <div class="empty-state detail-empty">Select a Codex task to inspect raw turns and send directly.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

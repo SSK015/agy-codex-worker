@@ -1,0 +1,27 @@
+{
+  "name": "agy-codex-worker",
+  "version": "0.15.0",
+  "description": "Antigravity (AGY) plugin & MCP App orchestrator for live local Codex Desktop sessions: 1:1 parallel Gemini Desk Chiefs-of-Staff, /N & /alias routing, inline Approve & Send cards, automatic completion summaries, and Codex Direct control.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SSK015/agy-codex-worker"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:ui": "node scripts/build-ui.mjs",
+    "mcp": "node server/mcp-server.mjs",
+    "cli": "node server/cli.mjs",
+    "check": "node --check server/lib/control-thread.mjs && node --check server/lib/git-summary.mjs && node --check server/lib/gemini-reader.mjs && node --check server/lib/rollout-fallback.mjs && node --check server/lib/agy-desk.mjs && node --check server/lib/watchlist.mjs && node --check server/lib/bridge.mjs && node --check server/mcp-server.mjs && node --check server/cli.mjs && node --check scripts/build-ui.mjs && node --check scripts/release-check.mjs",
+    "test": "node --test test/*.test.mjs",
+    "release:check": "node scripts/release-check.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "esbuild": "^0.28.2"
+  }
+}
